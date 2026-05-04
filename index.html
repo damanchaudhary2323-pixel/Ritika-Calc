@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NeoCalc Pro</title>
+  <meta name="description" content="NeoCalc Pro - Advanced Futuristic Calculator">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --bg1: #0a0a1a;
+      --bg2: #12122a;
+      --glass: rgba(255, 255, 255, .06);
+      --glass-b: rgba(255, 255, 255, .1);
+      --glass-h: rgba(255, 255, 255, .12);
+      --txt: #f0f0ff;
+      --txt2: rgba(240, 240, 255, .6);
+      --acc: #7c5cfc;
+      --acc-g: rgba(124, 92, 252, .4);
+      --op: rgba(124, 92, 252, .2);
+      --op-b: rgba(124, 92, 252, .35);
+      --eq: linear-gradient(135deg, #7c5cfc, #00c6ff);
+      --danger: #ff4d6a;
+      --shadow: 0 8px 32px rgba(0, 0, 0, .4);
+      --r: 16px;
+      --rs: 12px
+    }
+
+    .light {
+      --bg1: #e8e8f0;
+      --bg2: #d8d8e8;
+      --glass: rgba(255, 255, 255, .55);
+      --glass-b: rgba(255, 255, 255, .7);
+      --glass-h: rgba(255, 255, 255, .7);
+      --txt: #1a1a2e;
+      --txt2: rgba(26, 26, 46, .55);
+      --op: rgba(124, 92, 252, .15);
+      --op-b: rgba(124, 92, 252, .3);
+      --shadow: 0 8px 32px rgba(0, 0, 0, .1)
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg1);
+      color: var(--txt);
+      overflow-x: hidden;
+      transition: background .5s, color .5s
+    }
+
+    .bg-anim {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: .35;
+      animation: oF 12s ease-in-out infinite
+    }
+
+    .orb:nth-child(1) {
+      width: 420px;
+      height: 420px;
+      background: #7c5cfc;
+      top: -10%;
+      left: -10%;
+      animation-duration: 14s
+    }
+
+    .orb:nth-child(2) {
+      width: 350px;
+      height: 350px;
+      background: #00c6ff;
+      bottom: -10%;
+      right: -10%;
+      animation-duration: 18s;
+      animation-delay: -5s
+    }
+
+    .orb:nth-child(3) {
+      width: 280px;
+      height: 280px;
+      background: #ff4d6a;
+      top: 50%;
+      left: 50%;
+      animation-duration: 16s;
+      animation-delay: -8s
+    }
+
+    @keyframes oF {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1)
+      }
+
+      25% {
+        transform: translate(60px, -40px) scale(1.1)
+      }
+
+      50% {
+        transform: translate(-30px, 50px) scale(.95)
+      }
+
+      75% {
+        transform: translate(-50px, -30px) scale(1.05)
+      }
+    }
+
+    .light .orb {
+      opacity: .18
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0 4px
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -.5px
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--eq);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .9rem;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 0 20px var(--acc-g)
+    }
+
+    .theme-toggle {
+      width: 44px;
+      height: 26px;
+      border-radius: 13px;
+      border: 1px solid var(--glass-b);
+      cursor: pointer;
+      background: var(--glass);
+      position: relative;
+      transition: background .3s
+    }
+
+    .theme-toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--acc);
+      transition: transform .3s;
+      box-shadow: 0 0 8px var(--acc-g)
+    }
+
+    .theme-toggle.on::after {
+      transform: translateX(18px)
+    }
+
+    .card {
+      width: 100%;
+      background: var(--glass);
+      border: 1px solid var(--glass-b);
+      border-radius: var(--r);
+      padding: 20px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: var(--shadow);
+      transition: background .4s, border .4s
+    }
+
+    .display {
+      background: rgba(0, 0, 0, .25);
+      border-radius: var(--rs);
+      padding: 20px;
+      margin-bottom: 16px;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      border: 1px solid rgba(255, 255, 255, .05);
+      position: relative;
+      overflow: hidden
+    }
+
+    .light .display {
+      background: rgba(0, 0, 0, .06)
+    }
+
+    .d-expr {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .85rem;
+      color: var(--txt2);
+      text-align: right;
+      min-height: 22px;
+      word-break: break-all;
+      margin-bottom: 6px
+    }
+
+    .d-main {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.4rem;
+      font-weight: 600;
+      color: var(--txt);
+      text-align: right;
+      word-break: break-all;
+      line-height: 1.2;
+      transition: font-size .2s
+    }
+
+    .d-main.sm {
+      font-size: 1.6rem
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px
+    }
+
+    .b {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 500;
+      border: 1px solid var(--glass-b);
+      border-radius: var(--rs);
+      background: var(--glass);
+      color: var(--txt);
+      padding: 16px 0;
+      cursor: pointer;
+      transition: all .2s;
+      backdrop-filter: blur(8px);
+      user-select: none;
+      position: relative;
+      overflow: hidden
+    }
+
+    .b:hover {
+      background: var(--glass-h);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .2)
+    }
+
+    .b:active {
+      transform: translateY(0) scale(.96)
+    }
+
+    .b-o {
+      background: var(--op);
+      border-color: var(--op-b);
+      color: var(--acc);
+      font-weight: 600
+    }
+
+    .b-o:hover {
+      background: rgba(124, 92, 252, .3)
+    }
+
+    .b-eq {
+      background: var(--eq);
+      border: none;
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 700;
+      box-shadow: 0 0 20px var(--acc-g)
+    }
+
+    .b-eq:hover {
+      box-shadow: 0 0 30px var(--acc-g);
+      filter: brightness(1.1)
+    }
+
+    .b-d {
+      color: var(--danger)
+    }
+
+    .b-s2 {
+      grid-column: span 2
+    }
+
+    .rip {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .25);
+      transform: scale(0);
+      animation: rA .5s linear
+    }
+
+    @keyframes rA {
+      to {
+        transform: scale(4);
+        opacity: 0
+      }
+    }
+
+    .hp {
+      width: 100%;
+      background: var(--glass);
+      border: 1px solid var(--glass-b);
+      border-radius: var(--r);
+      backdrop-filter: blur(24px);
+      box-shadow: var(--shadow);
+      overflow: hidden
+    }
+
+    .hh {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      cursor: pointer;
+      user-select: none
+    }
+
+    .hh h3 {
+      font-size: .9rem;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--txt2)
+    }
+
+    .hc {
+      transition: transform .3s;
+      color: var(--txt2);
+      font-size: .8rem
+    }
+
+    .hp.open .hc {
+      transform: rotate(180deg)
+    }
+
+    .hl {
+      max-height: 0;
+      overflow-y: auto;
+      transition: max-height .4s ease;
+      scrollbar-width: thin;
+      scrollbar-color: var(--acc) transparent
+    }
+
+    .hp.open .hl {
+      max-height: 220px
+    }
+
+    .hi {
+      padding: 10px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-top: 1px solid rgba(255, 255, 255, .05);
+      cursor: pointer;
+      transition: background .2s
+    }
+
+    .hi:hover {
+      background: rgba(255, 255, 255, .04)
+    }
+
+    .hi .e {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .78rem;
+      color: var(--txt2)
+    }
+
+    .hi .r {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--acc)
+    }
+
+    .he {
+      padding: 20px;
+      text-align: center;
+      color: var(--txt2);
+      font-size: .85rem
+    }
+
+    .hclr {
+      font-size: .75rem;
+      background: none;
+      border: 1px solid var(--glass-b);
+      color: var(--txt2);
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .2s
+    }
+
+    .hclr:hover {
+      border-color: var(--danger);
+      color: var(--danger)
+    }
+
+    .footer {
+      color: var(--txt2);
+      font-size: .72rem;
+      text-align: center;
+      letter-spacing: .3px;
+      opacity: .7;
+      margin-top: 4px
+    }
+
+    .kbd {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--txt2);
+      font-size: .7rem;
+      opacity: .5;
+      margin-top: -4px
+    }
+
+    .kbd kbd {
+      background: var(--glass);
+      border: 1px solid var(--glass-b);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .65rem
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0)
+      }
+
+      20%,
+      60% {
+        transform: translateX(-6px)
+      }
+
+      40%,
+      80% {
+        transform: translateX(6px)
+      }
+    }
+
+    .shake {
+      animation: shake .4s
+    }
+
+    @media(max-width:480px) {
+      .app {
+        padding: 12px;
+        max-width: 100%
+      }
+
+      .card {
+        padding: 14px
+      }
+
+      .display {
+        padding: 16px;
+        min-height: 95px
+      }
+
+      .d-main {
+        font-size: 2rem
+      }
+
+      .b {
+        padding: 14px 0;
+        font-size: .95rem;
+        border-radius: 10px
+      }
+
+      .grid {
+        gap: 8px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-anim">
+    <div class="orb"></div>
+    <div class="orb"></div>
+    <div class="orb"></div>
+  </div>
+  <div class="app">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">N</div>NeoCalc Pro
+      </div>
+      <button class="theme-toggle" id="tt" aria-label="Toggle theme"></button>
+    </div>
+    <div class="card">
+      <div class="display" id="dsp">
+        <div class="d-expr" id="expr"></div>
+        <div class="d-main" id="main">0</div>
+      </div>
+      <div class="grid" id="grid">
+        <button class="b b-d" data-a="clear">AC</button>
+        <button class="b b-o" data-a="back">⌫</button>
+        <button class="b b-o" data-a="pct">%</button>
+        <button class="b b-o" data-a="div">÷</button>
+        <button class="b b-o" data-a="sqrt">√</button>
+        <button class="b b-o" data-a="sq">x²</button>
+        <button class="b b-o" data-a="pm">±</button>
+        <button class="b b-o" data-a="mul">×</button>
+        <button class="b" data-a="n" data-v="7">7</button>
+        <button class="b" data-a="n" data-v="8">8</button>
+        <button class="b" data-a="n" data-v="9">9</button>
+        <button class="b b-o" data-a="sub">−</button>
+        <button class="b" data-a="n" data-v="4">4</button>
+        <button class="b" data-a="n" data-v="5">5</button>
+        <button class="b" data-a="n" data-v="6">6</button>
+        <button class="b b-o" data-a="add">+</button>
+        <button class="b" data-a="n" data-v="1">1</button>
+        <button class="b" data-a="n" data-v="2">2</button>
+        <button class="b" data-a="n" data-v="3">3</button>
+        <button class="b b-eq" data-a="eq" style="grid-row:span 2">=</button>
+        <button class="b b-s2" data-a="n" data-v="0">0</button>
+        <button class="b" data-a="dec">.</button>
+      </div>
+    </div>
+    <div class="hp" id="hp">
+      <div class="hh" id="ht">
+        <h3>History</h3>
+        <div style="display:flex;align-items:center;gap:8px"><button class="hclr" id="hc">Clear</button><span
+            class="hc">▼</span></div>
+      </div>
+      <div class="hl" id="hlst">
+        <div class="he" id="hemp">No calculations yet</div>
+      </div>
+    </div>
+    <div class="kbd"><kbd>0-9</kbd> numbers <kbd>+-*/</kbd> ops <kbd>Enter</kbd> equals <kbd>Esc</kbd> clear</div>
+    <div class="footer">Created for Website Development Assessment</div>
+  </div>
+  <script>
+    (function () {
+      let cur = '0', prev = '', op = '', reset = false, hist = JSON.parse(localStorage.getItem('nc_h') || '[]');
+      const $m = document.getElementById('main'), $e = document.getElementById('expr'), $g = document.getElementById('grid'),
+        $hp = document.getElementById('hp'), $ht = document.getElementById('ht'), $hl = document.getElementById('hlst'),
+        $he = document.getElementById('hemp'), $hc = document.getElementById('hc'), $tt = document.getElementById('tt'),
+        $d = document.getElementById('dsp'), MAX = 15;
+
+      function fmt(n) { if (n === 'Error' || isNaN(Number(n))) return n === 'Infinity' || n === '-Infinity' ? 'Error' : n; let s = String(n); if (s.includes('e')) return s; let p = s.split('.'); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ','); return p.join('.') }
+      function upd() { let f = fmt(cur); $m.textContent = f; $m.classList.toggle('sm', f.length > 12) }
+      function expr(t) { $e.textContent = t }
+      function shk() { $d.classList.add('shake'); setTimeout(() => $d.classList.remove('shake'), 400) }
+
+      function calc(a, o, b) { a = parseFloat(a); b = parseFloat(b); if (isNaN(a) || isNaN(b)) return 'Error'; switch (o) { case '+': return a + b; case '-': return a - b; case '*': return a * b; case '/': return b === 0 ? (shk(), 'Error') : a / b; default: return b } }
+      function rnd(v) { return typeof v !== 'number' || !isFinite(v) ? 'Error' : parseFloat(v.toPrecision(12)) }
+
+      function renderH() {
+        $hl.querySelectorAll('.hi').forEach(i => i.remove()); $he.style.display = hist.length ? 'none' : 'block';
+        hist.slice().reverse().forEach(h => {
+          let d = document.createElement('div'); d.className = 'hi'; d.innerHTML = '<span class="e">' + h.x + '</span><span class="r">= ' + fmt(h.r) + '</span>';
+          d.onclick = () => { cur = String(h.r); prev = ''; op = ''; reset = true; expr(''); upd() }; $hl.appendChild(d)
+        })
+      }
+      function addH(x, r) { hist.push({ x, r: String(r) }); if (hist.length > 50) hist.shift(); localStorage.setItem('nc_h', JSON.stringify(hist)); renderH() }
+
+      const ops = { '+': ' + ', '-': ' − ', '*': ' × ', '/': ' ÷ ' };
+      function nNum(v) { if (cur === 'Error') cur = '0'; if (reset) { cur = '0'; reset = false } if (cur === '0' && v !== '0') cur = v; else if (cur === '0' && v === '0') return; else if (cur.replace(/[^0-9]/g, '').length >= MAX) return; else cur += v; upd() }
+      function nDec() { if (reset) { cur = '0.'; reset = false; upd(); return } if (cur === 'Error') { cur = '0.'; upd(); return } if (!cur.includes('.')) { cur += '.'; upd() } }
+      function nOp(o) { if (cur === 'Error') return; if (op && !reset) { let r = rnd(calc(prev, op, cur)); if (r === 'Error') { cur = 'Error'; upd(); return } prev = String(r); cur = String(r) } else prev = cur; op = o; reset = true; expr(fmt(prev) + (ops[o] || ' ' + o + ' ')); upd() }
+      function nEq() { if (!op || cur === 'Error') return; let x = fmt(prev) + (ops[op] || ' ') + fmt(cur), r = rnd(calc(prev, op, cur)); if (r === 'Error') { cur = 'Error'; expr(x + ' ='); upd(); shk(); return } addH(x, r); expr(x + ' ='); cur = String(r); prev = ''; op = ''; reset = true; upd() }
+      function nClr() { cur = '0'; prev = ''; op = ''; reset = false; expr(''); upd() }
+      function nBk() { if (reset || cur === 'Error') { nClr(); return } cur = cur.slice(0, -1); if (!cur || cur === '-') cur = '0'; upd() }
+      function nPct() { if (cur === 'Error') return; let v = parseFloat(cur); if (isNaN(v)) return; let r = v / 100; expr(fmt(cur) + '% ='); addH(fmt(cur) + '%', rnd(r)); cur = String(rnd(r)); reset = true; upd() }
+      function nSqrt() { if (cur === 'Error') return; let v = parseFloat(cur); if (isNaN(v) || v < 0) { cur = 'Error'; expr('√(' + fmt(String(v)) + ')'); upd(); shk(); return } let r = Math.sqrt(v); expr('√(' + fmt(String(v)) + ') ='); addH('√(' + fmt(String(v)) + ')', rnd(r)); cur = String(rnd(r)); reset = true; upd() }
+      function nSq() { if (cur === 'Error') return; let v = parseFloat(cur); if (isNaN(v)) return; let r = v * v; expr(fmt(String(v)) + '² ='); addH(fmt(String(v)) + '²', rnd(r)); cur = String(rnd(r)); reset = true; upd() }
+      function nPm() { if (cur === 'Error' || cur === '0') return; cur = cur.startsWith('-') ? cur.slice(1) : '-' + cur; upd() }
+
+      function ripple(e, b) { let c = document.createElement('span'); c.className = 'rip'; let r = b.getBoundingClientRect(), s = Math.max(r.width, r.height); c.style.width = c.style.height = s + 'px'; c.style.left = (e.clientX - r.left - s / 2) + 'px'; c.style.top = (e.clientY - r.top - s / 2) + 'px'; b.appendChild(c); setTimeout(() => c.remove(), 500) }
+
+      $g.addEventListener('click', function (e) {
+        let b = e.target.closest('.b'); if (!b) return; ripple(e, b); let a = b.dataset.a;
+        if (a === 'n') nNum(b.dataset.v); else if (a === 'dec') nDec(); else if (a === 'add') nOp('+'); else if (a === 'sub') nOp('-'); else if (a === 'mul') nOp('*'); else if (a === 'div') nOp('/'); else if (a === 'eq') nEq(); else if (a === 'clear') nClr(); else if (a === 'back') nBk(); else if (a === 'pct') nPct(); else if (a === 'sqrt') nSqrt(); else if (a === 'sq') nSq(); else if (a === 'pm') nPm()
+      });
+
+      document.addEventListener('keydown', function (e) { let k = e.key; if (k >= '0' && k <= '9') nNum(k); else if (k === '.') nDec(); else if (k === '+') nOp('+'); else if (k === '-') nOp('-'); else if (k === '*') nOp('*'); else if (k === '/') { e.preventDefault(); nOp('/') } else if (k === 'Enter' || k === '=') nEq(); else if (k === 'Escape') nClr(); else if (k === 'Backspace') nBk(); else if (k === '%') nPct() });
+
+      $ht.addEventListener('click', function (e) { if (e.target.closest('.hclr')) return; $hp.classList.toggle('open') });
+      $hc.addEventListener('click', function () { hist = []; localStorage.setItem('nc_h', '[]'); renderH() });
+
+      let dark = localStorage.getItem('nc_t') !== 'light';
+      function theme() { document.documentElement.classList.toggle('light', !dark); $tt.classList.toggle('on', !dark); localStorage.setItem('nc_t', dark ? 'dark' : 'light') }
+      theme(); $tt.addEventListener('click', function () { dark = !dark; theme() });
+      renderH(); upd();
+    })();
+  </script>
+  <footer style="text-align:center; margin-top:20px; font-size:14px; color:#aaa;">
+    Created by Ritika Soni | Website Development Assessment
+  </footer>
+</body>
+
+</html>
